@@ -107,3 +107,7 @@ Override density: 440
 Performing Streamed Install
 Success
 swipe-small rc=0
+Physical size: 320x640
+Override size: 640x1280
+Performing Streamed Install
+Success
