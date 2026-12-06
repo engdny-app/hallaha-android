@@ -278,31 +278,31 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            set +e
             mkdir -p shots
-            adb wait-for-device 2>&1 | tee -a shots/log.txt
-            adb shell wm size 1080x2340 2>&1 | tee -a shots/log.txt
-            adb shell wm density 420 2>&1 | tee -a shots/log.txt
-            adb install -r apk/hallaha-debug.apk 2>&1 | tee -a shots/log.txt
-            for t in about bank qureo; do
-              adb shell am force-stop com.hamo.hallaha 2>&1 | tee -a shots/log.txt
-              adb shell am start -n com.hamo.hallaha/.MainActivity --es tab $t 2>&1 | tee -a shots/log.txt
-              sleep 9
-              adb exec-out screencap -p > shots/light-$t.png
-            done
-            adb shell am force-stop com.hamo.hallaha 2>&1 | tee -a shots/log.txt
-            adb shell am start -n com.hamo.hallaha/.MainActivity --es tab qureo --es autotest 1 2>&1 | tee -a shots/log.txt
-            sleep 16
-            adb exec-out screencap -p > shots/light-qureo-test.png
-            adb shell cmd uimode night yes 2>&1 | tee -a shots/log.txt
-            sleep 5
-            for t in about bank qureo; do
-              adb shell am force-stop com.hamo.hallaha 2>&1 | tee -a shots/log.txt
-              adb shell am start -n com.hamo.hallaha/.MainActivity --es tab $t 2>&1 | tee -a shots/log.txt
-              sleep 9
-              adb exec-out screencap -p > shots/dark-$t.png
-            done
-            ls -l shots 2>&1 | tee -a shots/log.txt
+            {
+              set -x
+              adb wait-for-device
+              adb shell wm size 1080x2340
+              adb shell wm density 420
+              adb install -r apk/hallaha-debug.apk
+              for t in about bank qureo; do
+                adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab $t || true
+                sleep 9
+                adb exec-out screencap -p > shots/light-$t.png || true
+              done
+              adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab qureo --es autotest 1 || true
+              sleep 16
+              adb exec-out screencap -p > shots/light-qureo-test.png || true
+              adb shell cmd uimode night yes || true
+              sleep 5
+              for t in about bank qureo; do
+                adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab $t || true
+                sleep 9
+                adb exec-out screencap -p > shots/dark-$t.png || true
+              done
+              adb logcat -d -t 200 | grep -i -E "hallaha|AndroidRuntime" || true
+            } >> shots/log.txt 2>&1
+            ls -l shots >> shots/log.txt 2>&1
 
       - name: Save the screenshots into the repo
         if: always()
