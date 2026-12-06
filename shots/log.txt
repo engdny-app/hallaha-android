@@ -90,3 +90,13 @@ The commands and default sources are:
       event <DOWN|UP|MOVE> <x> <y> (Default: touchscreen)
 
 Error: Argument expected after "600"
+Physical size: 320x640
+Override size: 640x1280
+Physical density: 160
+Override density: 440
+Performing Streamed Install
+Success
+swipe-small rc=0
+swipe-large rc=0
+swipe-small rc=0
+swipe-large rc=0
