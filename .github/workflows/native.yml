@@ -280,33 +280,33 @@ jobs:
           script: |
             mkdir -p shots
             adb wait-for-device
-            adb shell wm size 1080x2340 >> shots/log.txt 2>&1
-            adb shell wm density 420 >> shots/log.txt 2>&1
+            adb shell wm size 1080x2400 >> shots/log.txt 2>&1
+            adb shell wm density 440 >> shots/log.txt 2>&1
             adb shell wm size >> shots/log.txt 2>&1
             adb shell wm density >> shots/log.txt 2>&1
             adb install -r apk/hallaha-debug.apk >> shots/log.txt 2>&1
-            W=$(adb shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1/p' | tail -1)
-            H=$(adb shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\2/p' | tail -1)
-            [ -z "$W" ] && W=1080
-            [ -z "$H" ] && H=2340
-            X=$((W / 2))
-            Y1=$((H * 80 / 100))
-            Y2=$((H * 30 / 100))
-            echo "computed W=$W H=$H X=$X Y1=$Y1 Y2=$Y2" >> shots/log.txt
             adb shell am start -n com.hamo.hallaha/.MainActivity --es tab qureo
             sleep 14
             adb exec-out screencap -p > shots/light-qureo.png
-            adb shell input swipe $X $Y1 $X $Y2 600 >> shots/log.txt 2>&1
-            echo "swipe rc=$?" >> shots/log.txt
+            adb shell input touchscreen swipe 320 1024 320 300 500 >> shots/log.txt 2>&1
+            echo "swipe-small rc=$?" >> shots/log.txt
             sleep 3
-            adb exec-out screencap -p > shots/light-qureo-scrolled.png
+            adb exec-out screencap -p > shots/light-qureo-s1.png
+            adb shell input touchscreen swipe 540 2000 540 700 600 >> shots/log.txt 2>&1
+            echo "swipe-large rc=$?" >> shots/log.txt
+            sleep 3
+            adb exec-out screencap -p > shots/light-qureo-s2.png
             adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab bank
             sleep 14
             adb exec-out screencap -p > shots/light-bank.png
-            adb shell input swipe $X $Y1 $X $Y2 600 >> shots/log.txt 2>&1
-            echo "swipe rc=$?" >> shots/log.txt
+            adb shell input touchscreen swipe 320 1024 320 300 500 >> shots/log.txt 2>&1
+            echo "swipe-small rc=$?" >> shots/log.txt
             sleep 3
-            adb exec-out screencap -p > shots/light-bank-scrolled.png
+            adb exec-out screencap -p > shots/light-bank-s1.png
+            adb shell input touchscreen swipe 540 2000 540 700 600 >> shots/log.txt 2>&1
+            echo "swipe-large rc=$?" >> shots/log.txt
+            sleep 3
+            adb exec-out screencap -p > shots/light-bank-s2.png
             adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab qureo --es autotest 1
             sleep 16
             adb exec-out screencap -p > shots/light-qureo-test.png
@@ -316,9 +316,6 @@ jobs:
             adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab bank --es theme dark
             sleep 14
             adb exec-out screencap -p > shots/dark-bank.png
-            adb shell input swipe $X $Y1 $X $Y2 600 >> shots/log.txt 2>&1
-            sleep 3
-            adb exec-out screencap -p > shots/dark-bank-scrolled.png
 
       - name: Save the screenshots into the repo
         if: always()
