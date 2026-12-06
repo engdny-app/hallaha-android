@@ -113,3 +113,37 @@ jobs:
           git add build.log || true
           git commit -m "build: failure log" || true
           git push || true
+
+  shot:
+    runs-on: ubuntu-latest
+    needs: build
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Boot an emulator, install the app and capture the screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r apk/hallaha-debug.apk
+            adb shell am start -n com.hamo.hallaha/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > shot.png
+
+      - name: Save the screenshot into the repo
+        if: always()
+        run: |
+          git config user.name "hallaha build"
+          git config user.email "build@users.noreply.github.com"
+          mkdir -p apk
+          cp shot.png apk/screenshot.png 2>/dev/null || true
+          git add apk/screenshot.png || true
+          git commit -m "build: emulator screenshot" || true
+          git pull --rebase || true
+          git push || true
