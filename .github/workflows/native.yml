@@ -283,21 +283,30 @@ jobs:
             adb shell wm size 1080x2340
             adb shell wm density 420
             adb install -r apk/hallaha-debug.apk
-            adb shell am start -n com.hamo.hallaha/.MainActivity --es tab bank
-            sleep 14
-            adb exec-out screencap -p > shots/light-bank.png
-            adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab qureo
+            adb shell am start -n com.hamo.hallaha/.MainActivity --es tab qureo
             sleep 14
             adb exec-out screencap -p > shots/light-qureo.png
+            adb shell input swipe 540 1900 540 700 400
+            sleep 3
+            adb exec-out screencap -p > shots/light-qureo-scrolled.png
+            adb shell input swipe 540 1900 540 700 400
+            sleep 3
+            adb exec-out screencap -p > shots/light-qureo-scrolled2.png
             adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab qureo --es autotest 1
             sleep 16
             adb exec-out screencap -p > shots/light-qureo-test.png
-            adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab bank --es theme dark
+            adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab bank
             sleep 14
-            adb exec-out screencap -p > shots/dark-bank.png
+            adb exec-out screencap -p > shots/light-bank.png
+            adb shell input swipe 540 1900 540 600 400
+            sleep 3
+            adb exec-out screencap -p > shots/light-bank-scrolled.png
             adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab qureo --es theme dark
             sleep 14
             adb exec-out screencap -p > shots/dark-qureo.png
+            adb shell am start -S -n com.hamo.hallaha/.MainActivity --es tab bank --es theme dark
+            sleep 14
+            adb exec-out screencap -p > shots/dark-bank.png
 
       - name: Save the screenshots into the repo
         if: always()
